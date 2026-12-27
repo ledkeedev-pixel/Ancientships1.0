@@ -46,10 +46,34 @@ jobs:
           mkdir -p src/main/java/ancientships src/main/resources
           cp *.java src/main/java/ancientships/
           cp plugin.yml src/main/resources/
-          cp -r ships src/main/resources/
-          cp *.json src/main/resources/ 2>/dev/null || true
-          cp *.png src/main/resources/ 2>/dev/null || true
-          cp *.yml src/main/resources/ 2>/dev/null || true
+          mkdir -p src/main/resources/ships
+
+          # Stock folders added by the original plugin layout.
+          cp -r ships/* src/main/resources/ships/
+          mkdir -p src/main/resources/ships/egyptian_reed_boat
+          cp 'ship (5).yml' src/main/resources/ships/egyptian_reed_boat/ship.yml
+          cp 'model (4).json' src/main/resources/ships/egyptian_reed_boat/model.json
+          cp 'texture (3).png' src/main/resources/ships/egyptian_reed_boat/texture.png
+          mkdir -p src/main/resources/ships/viking_longship
+          cp 'ship (26).yml' src/main/resources/ships/viking_longship/ship.yml
+          cp 'model (25).json' src/main/resources/ships/viking_longship/model.json
+          cp 'texture (24).png' src/main/resources/ships/viking_longship/texture.png
+          mkdir -p src/main/resources/ships/greek_trireme
+          cp 'ship (8).yml' src/main/resources/ships/greek_trireme/ship.yml
+          cp 'model (7).json' src/main/resources/ships/greek_trireme/model.json
+          cp 'texture (6).png' src/main/resources/ships/greek_trireme/texture.png
+          mkdir -p src/main/resources/ships/roman_corbita
+          cp 'ship (23).yml' src/main/resources/ships/roman_corbita/ship.yml
+          cp 'model (22).json' src/main/resources/ships/roman_corbita/model.json
+          cp 'texture (21).png' src/main/resources/ships/roman_corbita/texture.png
+          mkdir -p src/main/resources/ships/celtic_veneti_ship
+          cp 'ship (2).yml' src/main/resources/ships/celtic_veneti_ship/ship.yml
+          cp 'model (1).json' src/main/resources/ships/celtic_veneti_ship/model.json
+          cp 'texture.png' src/main/resources/ships/celtic_veneti_ship/texture.png
+          mkdir -p src/main/resources/ships/phoenician_cargo_ship
+          cp 'ship (17).yml' src/main/resources/ships/phoenician_cargo_ship/ship.yml
+          cp 'model (16).json' src/main/resources/ships/phoenician_cargo_ship/model.json
+          cp 'texture (15).png' src/main/resources/ships/phoenician_cargo_ship/texture.png
           mkdir -p build/classes
           jarfile="$PWD/server/versions/26.4/paper-26.4.jar"
           cpfile=$(find "$PWD/server/libraries" -type f -name '*.jar' -printf '%p:' | sed 's/:$//')
