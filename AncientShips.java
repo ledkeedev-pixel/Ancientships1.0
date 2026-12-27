@@ -139,15 +139,6 @@ public final class AncientShips extends JavaPlugin implements Listener {
         return stack;
     }
 
-    ItemStack oarItem(ShipType t, boolean left) {
-        ItemStack stack = new ItemStack(Material.STICK);
-        ItemMeta meta = stack.getItemMeta();
-        meta.setItemModel(new NamespacedKey("ancientships", t.id + "_oars_" + (left?"left":"right")));
-        meta.setMaxStackSize(1);
-        stack.setItemMeta(meta);
-        return stack;
-    }
-
     private String shipId(ItemStack s) {
         if (s == null || !s.hasItemMeta()) return null;
         return s.getItemMeta().getPersistentDataContainer().get(shipKey, PersistentDataType.STRING);

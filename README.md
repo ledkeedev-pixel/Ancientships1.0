@@ -24,8 +24,6 @@ The new models are original custom cuboid models using the supplied palette;
 their deck, hull, rails, oar banks, sails and rams differ. All have recipes,
 helm/passenger seats, ship navigation, ladders and native deck collision.
 Bireme and Liburna have nine cargo slots; Quinquereme has 27.
-Penteconter, Bireme, Quinquereme and Liburna animate separate left and right
-oar-bank displays from the ship's current forward/reverse speed.
 
 Admin: /ships give penteconter, /ships give bireme, /ships give quinquereme,
 or /ships give liburna. /ships opens the recipes menu.

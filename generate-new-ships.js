@@ -1,5 +1,5 @@
 const fs=require('fs'), path=require('path');
-const root=path.join(__dirname,'ships');
+const root=path.join(__dirname,'../src/main/resources/ships');
 const specs=[
  {id:'penteconter',name:'Penteconter',scale:[6.4,5.2,10.8],width:5.5,length:20,deck:4.7,rows:1,oars:25,seats:6,speed:20,accel:8,turn:65,storage:0,draft:.65,wood:'OAK_PLANKS',recipe:['SWS','R R','PPP'],ram:'COPPER_INGOT',stripe:0},
  {id:'bireme',name:'Bireme',scale:[7.2,6.4,11.6],width:6.6,length:21,deck:6.3,rows:2,oars:18,seats:8,speed:19,accel:7,turn:49,storage:9,draft:.9,wood:'SPRUCE_PLANKS',recipe:['SWS','RPR','PPP'],ram:'COPPER_INGOT',stripe:1},
@@ -9,8 +9,7 @@ const specs=[
 const f=(uv)=>Object.fromEntries(['north','south','east','west','up','down'].map(k=>[k,{uv,texture:'#0'}]));
 for(const s of specs){
  const a=[],deck=[],details=[],hull=[];
- const leftOars=[],rightOars=[];
- const box=(from,to,uv,set,oarSet)=>{const b={from:from.map(x=>+x.toFixed(5)),to:to.map(x=>+x.toFixed(5)),faces:f(uv)};if(set)set.push(a.length);const index=a.length;a.push(b);if(oarSet)oarSet.push(index);};
+ const box=(from,to,uv,set)=>{const b={from:from.map(x=>+x.toFixed(5)),to:to.map(x=>+x.toFixed(5)),faces:f(uv)};if(set)set.push(a.length);a.push(b);};
  const dark=[8,0,11.8,3.6],plank=[0,4,3.8,7.8],rim=[4,4,7.8,7.8],metal=[8,8,11.8,11.8],cloth=[0,8,3.8,11.8],accent=[[4,0,7.8,3.8],[4,8,7.8,11.8],[8,8,11.8,11.8],[0,0,3.8,3.8]][s.stripe];
  const W=s.width,L=s.length,H=s.deck;
  const bounds=[[-L,-L+3,W*.35],[-L+3,-L+7,W*.72],[-L+7,L-7,W],[L-7,L-3,W*.72],[L-3,L,W*.35]];
@@ -36,11 +35,10 @@ for(const s of specs){
    if(Math.abs(z-(8-L*.35))<1.05)continue;
    const y=H-1.05-row*(H*.22);const outer=W+2.0+row*.45;
    for(const sign of [-1,1]){
-     const bank=sign<0?leftOars:rightOars;
       let x0=8+sign*(W-.1),x1=8+sign*outer;
-      box([Math.min(x0,x1),y,z-.13],[Math.max(x0,x1),y+.18,z+.13],rim,bank);
+      box([Math.min(x0,x1),y,z-.13],[Math.max(x0,x1),y+.18,z+.13],rim);
       const x2=8+sign*(outer+1.1);
-      box([Math.min(x1,x2),y-.48,z-.31],[Math.max(x1,x2),y+.18,z+.31],plank,bank);
+      box([Math.min(x1,x2),y-.48,z-.31],[Math.max(x1,x2),y+.18,z+.31],plank);
    }
  }
  // Mast and sail; lower boom is above passengers.
@@ -67,8 +65,8 @@ for(const s of specs){
  if(pts.length<s.seats)pts.push([0,H*s.scale[1]/16,(L-5)*s.scale[2]/16]);
  const folder=path.join(root,s.id);fs.mkdirSync(folder,{recursive:true});
  fs.writeFileSync(path.join(folder,'model.json'),JSON.stringify({credit:'Original AncientShips galley geometry',textures:{'0':'ancientships:item/palette',particle:'ancientships:item/palette'},elements:a},null,2));
- fs.copyFileSync(path.join(__dirname,'texture.png'),path.join(folder,'texture.png'));
- const yaml=['name: "'+s.name+'"','scale: '+JSON.stringify(s.scale),'model-yaw-offset: 0','visible-seats: true','speed: '+s.speed,'acceleration: '+s.accel,'turn-rate: '+s.turn,'storage: '+s.storage,'draft: '+s.draft,'half-width: '+(W*s.scale[0]/16).toFixed(3),'bow: '+((L+2.6)*s.scale[2]/16).toFixed(3),'stern: '+(L*s.scale[2]/16).toFixed(3),'deck-elements: '+JSON.stringify(deck),'collision-detail-elements: '+JSON.stringify(details),'hull-elements: '+JSON.stringify(hull),'animated-oars-left: '+JSON.stringify(leftOars),'animated-oars-right: '+JSON.stringify(rightOars),'seats:',...pts.map(p=>'  - '+JSON.stringify(p.map(v=>+v.toFixed(4)))),'recipe:','  shape:',...s.recipe.map(v=>'    - "'+v+'"'),'  ingredients:','    S: STICK','    W: WHITE_WOOL','    R: '+s.ram,'    P: '+s.wood,...(s.id==='quinquereme'?['    I: IRON_INGOT']:[])].join('\n')+'\n';
+ fs.copyFileSync(path.join(root,'greek_trireme/texture.png'),path.join(folder,'texture.png'));
+ const yaml=['name: "'+s.name+'"','scale: '+JSON.stringify(s.scale),'model-yaw-offset: 0','visible-seats: true','speed: '+s.speed,'acceleration: '+s.accel,'turn-rate: '+s.turn,'storage: '+s.storage,'draft: '+s.draft,'half-width: '+(W*s.scale[0]/16).toFixed(3),'bow: '+((L+2.6)*s.scale[2]/16).toFixed(3),'stern: '+(L*s.scale[2]/16).toFixed(3),'deck-elements: '+JSON.stringify(deck),'collision-detail-elements: '+JSON.stringify(details),'hull-elements: '+JSON.stringify(hull),'seats:',...pts.map(p=>'  - '+JSON.stringify(p.map(v=>+v.toFixed(4)))),'recipe:','  shape:',...s.recipe.map(v=>'    - "'+v+'"'),'  ingredients:','    S: STICK','    W: WHITE_WOOL','    R: '+s.ram,'    P: '+s.wood,...(s.id==='quinquereme'?['    I: IRON_INGOT']:[])].join('\n')+'\n';
  fs.writeFileSync(path.join(folder,'ship.yml'),yaml);
  console.log(s.name,a.length,pts.length);
 }

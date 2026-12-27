@@ -46,8 +46,6 @@ final class ShipType {
     final List<Seat> seatModels = new ArrayList<>();
     final List<Ladder> ladders = new ArrayList<>();
     final double walkingSpeed, walkingTurn;
-    final boolean animatedOars;
-    final int[] leftOarElements, rightOarElements;
     final List<DeckLayout.Region> deckRegions, hullRegions;
     final List<DeckLayout.HullSample> hullSamples;
     final double collisionResolution;
@@ -92,9 +90,6 @@ final class ShipType {
         halfWidth = c.getDouble("half-width",2);
         bow = c.getDouble("bow",5);
         stern = c.getDouble("stern",5);
-        leftOarElements = c.isList("animated-oars-left") ? ids(c,"animated-oars-left") : new int[0];
-        rightOarElements = c.isList("animated-oars-right") ? ids(c,"animated-oars-right") : new int[0];
-        animatedOars = leftOarElements.length>0 && rightOarElements.length>0;
         int configuredStorage = c.getInt("storage",0);
         if (id.equals("roman_corbita") && configuredStorage == 0) configuredStorage = 54;
         storage = Math.max(0,Math.min(54,configuredStorage/9*9));
