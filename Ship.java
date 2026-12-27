@@ -445,12 +445,12 @@ final class Ship {
         float angle=(float)(Math.sin(oarPhase)*Math.toRadians(32));
         if(leftOars != null) leftOars.setTransformation(new Transformation(
                 new Vector3f(0,type.scaleY*0.5f,0),
-                new Quaternionf().rotationY((float)Math.PI+angle),
+                new Quaternionf().rotationY(angle),
                 new Vector3f(type.scaleX,type.scaleY,type.scaleZ),
                 new Quaternionf().rotationY((float)Math.PI)));
         if(rightOars != null) rightOars.setTransformation(new Transformation(
                 new Vector3f(0,type.scaleY*0.5f,0),
-                new Quaternionf().rotationY((float)Math.PI-angle),
+                new Quaternionf().rotationY(-angle),
                 new Vector3f(type.scaleX,type.scaleY,type.scaleZ),
                 new Quaternionf().rotationY((float)Math.PI)));
     }

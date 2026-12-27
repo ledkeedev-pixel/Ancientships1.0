@@ -54,28 +54,28 @@ final class PackBuilder {
                 image.setTime(0L); zip.putNextEntry(image);
                 Files.copy(new File(t.folder, "texture.png").toPath(), zip);
             }
-
-            private static void putOarBank(ZipOutputStream zip, String shipId, String side, int[] indices,
-                                           JsonObject shipModel, String ref) throws IOException {
-                JsonObject source = shipModel.deepCopy();
-                JsonArray elements = new JsonArray();
-                JsonObject bank = source.deepCopy();
-                bank.remove("display");
-                bank.remove("ancientships_custom_fittings");
-                bank.add("elements", elements);
-                for (int index : indices) {
-                    if(index >= 0 && index < shipModel.getAsJsonArray("elements").size())
-                        elements.add(shipModel.getAsJsonArray("elements").get(index).deepCopy());
-                }
-                String modelRef = "ancientships:item/" + shipId + "_oars_" + side;
-                JsonObject textures = bank.has("textures") ? bank.getAsJsonObject("textures") : new JsonObject();
-                for (String key : textures.keySet().toArray(new String[0])) textures.addProperty(key, ref);
-                bank.add("textures", textures);
-                put(zip, "assets/ancientships/models/item/" + shipId + "_oars_" + side + ".json", bank.toString());
-                put(zip, "assets/ancientships/items/" + shipId + "_oars_" + side + ".json",
-                        "{\"model\":{\"type\":\"minecraft:model\",\"model\":\"" + modelRef + "\"}}");
-            }
         }
+    }
+
+    private static void putOarBank(ZipOutputStream zip, String shipId, String side, int[] indices,
+                                   JsonObject shipModel, String ref) throws IOException {
+        JsonObject source = shipModel.deepCopy();
+        JsonArray elements = new JsonArray();
+        JsonObject bank = source.deepCopy();
+        bank.remove("display");
+        bank.remove("ancientships_custom_fittings");
+        bank.add("elements", elements);
+        for (int index : indices) {
+            if(index >= 0 && index < shipModel.getAsJsonArray("elements").size())
+                elements.add(shipModel.getAsJsonArray("elements").get(index).deepCopy());
+        }
+        String modelRef = "ancientships:item/" + shipId + "_oars_" + side;
+        JsonObject textures = bank.has("textures") ? bank.getAsJsonObject("textures") : new JsonObject();
+        for (String key : textures.keySet().toArray(new String[0])) textures.addProperty(key, ref);
+        bank.add("textures", textures);
+        put(zip, "assets/ancientships/models/item/" + shipId + "_oars_" + side + ".json", bank.toString());
+        put(zip, "assets/ancientships/items/" + shipId + "_oars_" + side + ".json",
+                "{\"model\":{\"type\":\"minecraft:model\",\"model\":\"" + modelRef + "\"}}");
     }
 
     private static void put(ZipOutputStream zip, String path, String text) throws IOException {
