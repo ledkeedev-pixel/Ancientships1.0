@@ -10,7 +10,7 @@ const f=(uv)=>Object.fromEntries(['north','south','east','west','up','down'].map
 for(const s of specs){
  const a=[],deck=[],details=[],hull=[];
  const leftOars=[],rightOars=[];
- const box=(from,to,uv,set)=>{const b={from:from.map(x=>+x.toFixed(5)),to:to.map(x=>+x.toFixed(5)),faces:f(uv)};if(set)set.push(a.length);a.push(b);};
+ const box=(from,to,uv,set,oarSet)=>{const b={from:from.map(x=>+x.toFixed(5)),to:to.map(x=>+x.toFixed(5)),faces:f(uv)};if(set)set.push(a.length);const index=a.length;a.push(b);if(oarSet)oarSet.push(index);};
  const dark=[8,0,11.8,3.6],plank=[0,4,3.8,7.8],rim=[4,4,7.8,7.8],metal=[8,8,11.8,11.8],cloth=[0,8,3.8,11.8],accent=[[4,0,7.8,3.8],[4,8,7.8,11.8],[8,8,11.8,11.8],[0,0,3.8,3.8]][s.stripe];
  const W=s.width,L=s.length,H=s.deck;
  const bounds=[[-L,-L+3,W*.35],[-L+3,-L+7,W*.72],[-L+7,L-7,W],[L-7,L-3,W*.72],[L-3,L,W*.35]];
