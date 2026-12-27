@@ -26,6 +26,8 @@ final class Ship {
     Inventory cargo;
 
     private ItemDisplay model;
+    private ItemDisplay leftOars, rightOars;
+    private double oarPhase;
     final List<ArmorStand> seats = new ArrayList<>();
     private final List<HappyGhast> deck = new ArrayList<>();
     private Map<DeckLayout.Tile,HappyGhast> deckByTile = new LinkedHashMap<>();
@@ -51,11 +53,12 @@ final class Ship {
 
     boolean spawned() {
         return model != null && model.isValid()
+            && (!type.animatedOars || (leftOars != null && leftOars.isValid() && rightOars != null && rightOars.isValid()))
             && seats.stream().allMatch(Entity::isValid) && buttons.stream().allMatch(Entity::isValid)
             && !deck.isEmpty() && deck.size() == activeTiles.size() && deck.stream().allMatch(Entity::isValid);
     }
 
-    boolean hasEntities() { return model != null || !deck.isEmpty(); }
+    boolean hasEntities() { return model != null || leftOars != null || rightOars != null || !deck.isEmpty(); }
 
     /** True when every chunk under the ship is loaded. */
     boolean loaded(World w) {
@@ -95,6 +98,25 @@ final class Ship {
             d.setTeleportDuration(1);
             d.setViewRange(4);
         });
+        if(type.animatedOars) {
+            leftOars = w.spawn(at(w, new double[]{0,0,0}, yaw+type.yawOffset), ItemDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setItemStack(plugin.oarItem(type,true));
+                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                d.setBillboard(Display.Billboard.FIXED);
+                d.setTeleportDuration(1);
+                d.setViewRange(4);
+            });
+            rightOars = w.spawn(at(w, new double[]{0,0,0}, yaw+type.yawOffset), ItemDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setItemStack(plugin.oarItem(type,false));
+                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                d.setBillboard(Display.Billboard.FIXED);
+                d.setTeleportDuration(1);
+                d.setViewRange(4);
+            });
+            updateOarTransforms();
+        }
         for (int i = 0; i < type.seats.size(); i++) {
             double[] p = type.seats.get(i);
             seats.add(w.spawn(at(w, p, yaw), ArmorStand.class, d -> {
@@ -147,12 +169,16 @@ final class Ship {
         deckByTile.clear();
         activeTiles=List.of();
         if (model != null) model.remove();
+        if (leftOars != null) leftOars.remove();
+        if (rightOars != null) rightOars.remove();
         seats.forEach(Entity::remove);
         buttons.forEach(Entity::remove);
         seats.clear();
         buttons.clear();
         buttonPoints.clear();
         model = null;
+        leftOars = null;
+        rightOars = null;
         deferredCarry.clear(); climbers.clear(); commandHelm=null; commandTicks=0;
     }
 
@@ -188,12 +214,17 @@ final class Ship {
             deck.forEach(NativeDeck::keepSolid);
         }
         if (speed==0 && input.speed()==0 && input.turn()==0) {
+            oarPhase *= 0.9;
+            updateOarTransforms();
             if(!deferredCarry.isEmpty())flushCarry(w,walkers(w)); tickClimbers(w);
             showHelm(helm,false); return;
         }
         List<Walker> walkers = walkers(w);
         speed=input.speed();
         if(!walkers.isEmpty()||!climbers.isEmpty())speed=Math.max(-type.walkingSpeed,Math.min(type.walkingSpeed,speed));
+        if(Math.abs(speed)>0.05) oarPhase += Math.abs(speed)/20*0.18;
+        else oarPhase *= 0.9;
+        updateOarTransforms();
 
         boolean moved = false;
         boolean blocked=false;
@@ -409,9 +440,26 @@ final class Ship {
         }
     }
 
+    private void updateOarTransforms() {
+        if(!type.animatedOars) return;
+        float angle=(float)(Math.sin(oarPhase)*Math.toRadians(32));
+        if(leftOars != null) leftOars.setTransformation(new Transformation(
+                new Vector3f(0,type.scaleY*0.5f,0),
+                new Quaternionf().rotationY((float)Math.PI+angle),
+                new Vector3f(type.scaleX,type.scaleY,type.scaleZ),
+                new Quaternionf().rotationY((float)Math.PI)));
+        if(rightOars != null) rightOars.setTransformation(new Transformation(
+                new Vector3f(0,type.scaleY*0.5f,0),
+                new Quaternionf().rotationY((float)Math.PI-angle),
+                new Vector3f(type.scaleX,type.scaleY,type.scaleZ),
+                new Quaternionf().rotationY((float)Math.PI)));
+    }
+
     // Paper keeps passengers on teleport by default
     private void move(World w, List<Walker> walkers) {
         NativeDeck.moveEntity(model,at(w,new double[]{0,0,0},yaw+type.yawOffset),false);
+        if(leftOars != null) NativeDeck.moveEntity(leftOars,at(w,new double[]{0,0,0},yaw+type.yawOffset),false);
+        if(rightOars != null) NativeDeck.moveEntity(rightOars,at(w,new double[]{0,0,0},yaw+type.yawOffset),false);
         for(int i=0;i<seats.size();i++)NativeDeck.moveEntity(seats.get(i),at(w,type.seats.get(i),yaw),true);
         for(int i=0;i<buttons.size();i++)NativeDeck.moveEntity(buttons.get(i),at(w,buttonPoints.get(i),yaw),false);
         updateDeck(w);
