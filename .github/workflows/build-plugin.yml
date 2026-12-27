@@ -30,9 +30,15 @@ jobs:
           fi
           paper_url=$(jq -er '(. | map(select(.channel == "STABLE"))[0] // .[0]) | .downloads["server:default"].url' \
             "$RUNNER_TEMP/paper-builds.json")
+          paper_sha=$(jq -er '(. | map(select(.channel == "STABLE"))[0] // .[0]) | .downloads["server:default"].checksums.sha256' \
+            "$RUNNER_TEMP/paper-builds.json")
           mkdir -p "$RUNNER_TEMP/paper/versions/26.4"
-          curl -fLsS -H 'User-Agent: AncientShips-build/1.0' \
-            "$paper_url" -o "$RUNNER_TEMP/paper/versions/26.4/paper-26.4.jar"
+          paper_jar="$RUNNER_TEMP/paper/versions/26.4/paper-26.4.jar"
+          curl --fail --location --show-error --retry 3 --retry-all-errors --retry-delay 2 \
+            -H 'User-Agent: AncientShips-build/1.0' "$paper_url" -o "$paper_jar"
+          test -s "$paper_jar"
+          echo "$paper_sha  $paper_jar" | sha256sum --check
+          jar tf "$paper_jar" >/dev/null
 
       - name: Initialize Paper dependencies
         shell: bash
