@@ -23,13 +23,11 @@ jobs:
           set -euo pipefail
           api='https://fill.papermc.io/v3/projects/paper/versions/26.4/builds'
           curl -fsSL -H 'User-Agent: AncientShips-build/1.0' "$api" -o "$RUNNER_TEMP/paper-builds.json"
-          build_id=$(jq -er 'map(select(.channel == "default")) | max_by(.id) | .id' "$RUNNER_TEMP/paper-builds.json")
-          build_json=$(jq -cer --argjson id "$build_id" '.[] | select(.id == $id)' "$RUNNER_TEMP/paper-builds.json")
-          jar_name=$(jq -er '.downloads["server:default"].name' <<< "$build_json")
+          paper_url=$(jq -er 'map(select(.channel == "STABLE")) | first | .downloads["server:default"].url' \
+            "$RUNNER_TEMP/paper-builds.json")
           mkdir -p "$RUNNER_TEMP/paper/versions/26.4"
           curl -fLsS -H 'User-Agent: AncientShips-build/1.0' \
-            "https://fill.papermc.io/v3/projects/paper/versions/26.4/builds/$build_id/downloads/$jar_name" \
-            -o "$RUNNER_TEMP/paper/versions/26.4/paper-26.4.jar"
+            "$paper_url" -o "$RUNNER_TEMP/paper/versions/26.4/paper-26.4.jar"
 
       - name: Initialize Paper dependencies
         shell: bash
