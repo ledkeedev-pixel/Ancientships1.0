@@ -23,7 +23,12 @@ jobs:
           set -euo pipefail
           api='https://fill.papermc.io/v3/projects/paper/versions/26.4/builds'
           curl -fsSL -H 'User-Agent: AncientShips-build/1.0' "$api" -o "$RUNNER_TEMP/paper-builds.json"
-          paper_url=$(jq -er 'map(select(.channel == "STABLE")) | first | .downloads["server:default"].url' \
+          if ! jq -e 'type == "array" and length > 0' "$RUNNER_TEMP/paper-builds.json" >/dev/null; then
+            echo 'Paper API returned no build list for Minecraft 26.4:'
+            cat "$RUNNER_TEMP/paper-builds.json"
+            exit 1
+          fi
+          paper_url=$(jq -er '(. | map(select(.channel == "STABLE"))[0] // .[0]) | .downloads["server:default"].url' \
             "$RUNNER_TEMP/paper-builds.json")
           mkdir -p "$RUNNER_TEMP/paper/versions/26.4"
           curl -fLsS -H 'User-Agent: AncientShips-build/1.0' \
