@@ -1,0 +1,58 @@
+name: Build AncientShips plugin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Download latest Paper build
+        run: |
+          set -e
+          mkdir -p server/versions/26.4
+          version=$(curl -fsSL https://api.papermc.io/v2/projects/paper | jq -r '.versions[]' | grep '^26\.' | sort -V | tail -n1)
+          echo "Paper version: $version"
+          build=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/$version/builds" | jq -r '.builds[-1].build')
+          name=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/$version/builds/$build" | jq -r '.downloads.application.name')
+          curl -fL "https://api.papermc.io/v2/projects/paper/versions/$version/builds/$build/downloads/$name" -o server/versions/26.4/paper-26.4.jar
+
+      - name: Initialize Paper libraries
+        run: |
+          set -e
+          cd server
+          timeout 60 java -jar versions/26.4/paper-26.4.jar nogui || true
+          test -d libraries
+
+      - name: Arrange source tree and compile
+        run: |
+          set -e
+          rm -rf src
+          mkdir -p src/main/java/ancientships src/main/resources
+          cp *.java src/main/java/ancientships/
+          cp plugin.yml src/main/resources/
+          cp -r ships src/main/resources/
+          cp *.json src/main/resources/ 2>/dev/null || true
+          cp *.png src/main/resources/ 2>/dev/null || true
+          cp *.yml src/main/resources/ 2>/dev/null || true
+          mkdir -p build/classes
+          jarfile="$PWD/server/versions/26.4/paper-26.4.jar"
+          cpfile=$(find "$PWD/server/libraries" -type f -name '*.jar' -printf '%p:' | sed 's/:$//')
+          javac --release 25 -encoding UTF-8 -cp "$jarfile:$cpfile" -d build/classes $(find src/main/java -name '*.java')
+          printf 'Manifest-Version: 1.0\npaperweight-mappings-namespace: mojang\n' > build/manifest.mf
+          jar cfm build/AncientShips-0.1.4-paper-26.4.jar build/manifest.mf -C build/classes . -C src/main/resources .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AncientShips-plugin
+          path: build/AncientShips-0.1.4-paper-26.4.jar
