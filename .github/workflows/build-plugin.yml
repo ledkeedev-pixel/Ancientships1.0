@@ -21,11 +21,16 @@ jobs:
         run: |
           set -e
           mkdir -p server/versions/26.4
-          version=$(curl -fsSL https://api.papermc.io/v2/projects/paper | jq -r '.versions[-1]')
-          echo "Paper version: $version"
-          build=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/$version/builds" | jq -r '.builds[-1].build')
-          name=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/$version/builds/$build" | jq -r '.downloads.application.name')
-          curl -fL "https://api.papermc.io/v2/projects/paper/versions/$version/builds/$build/downloads/$name" -o server/versions/26.4/paper-26.4.jar
+          docker run --rm \
+            -e EULA=TRUE \
+            -e TYPE=PAPER \
+            -e VERSION=LATEST \
+            -v "$PWD/server:/data" \
+            itzg/minecraft-server:latest \
+            true
+          jar=$(find server -maxdepth 2 -type f -name '*.jar' | grep -E '/(paper|server)' | head -n1)
+          test -n "$jar"
+          cp "$jar" server/versions/26.4/paper-26.4.jar
 
       - name: Initialize Paper libraries
         run: |
